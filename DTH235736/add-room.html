@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng trọ - TroMap</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://api.mapbox.com/mapbox-gl-js/v3.2.0/mapbox-gl.css" rel="stylesheet">
+    <link rel="stylesheet" href="./css/shared.css">
+    <script src="https://api.mapbox.com/mapbox-gl-js/v3.2.0/mapbox-gl.js"></script>
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        #picker-map {
+            height: 400px;
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="siteHeader"></div>
+
+    <main class="site-main">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+
+                <div class="card shadow border-0 page-card">
+                    <div class="card-header bg-primary text-white text-center py-3">
+                        <h3 class="mb-0">Đăng thông tin phòng trọ</h3>
+                    </div>
+
+                    <div class="card-body p-4 p-md-5">
+                        <div id="selectedLocationNotice" class="alert alert-info d-none" role="alert"></div>
+
+                        <form id="addRoomForm">
+                            <div class="row mb-3">
+                                <div class="col-md-8">
+                                    <label class="form-label fw-bold">Tiêu đề phòng <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="title" required
+                                        placeholder="VD: Phòng trọ khép kín gần trường đại học">
+                                </div>
+                                <div class="col-md-4 mt-3 mt-md-0">
+                                    <label class="form-label fw-bold">Số điện thoại liên hệ <span class="text-danger">*</span></label>
+                                    <input type="tel" class="form-control" id="phone" required placeholder="0901234567">
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6 mb-3 mb-md-0">
+                                    <label class="form-label fw-bold">Giá phòng <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="price" required placeholder="2500000">
+                                        <span class="input-group-text">VNĐ/tháng</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Diện tích <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="area" required placeholder="20">
+                                        <span class="input-group-text">m²</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6 mb-3 mb-md-0">
+                                    <label class="form-label fw-bold">Giá điện</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="electricity" placeholder="3500">
+                                        <span class="input-group-text">đ/kWh</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Giá nước</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="water" placeholder="10000">
+                                        <span class="input-group-text">đ/khối</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Địa chỉ chi tiết <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="address" required
+                                    placeholder="Số nhà, hẻm, đường, phường/xã...">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-success">📸 Hình ảnh phòng trọ</label>
+                                <input class="form-control" type="file" id="images" multiple accept="image/*" required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Mô tả chi tiết</label>
+                                <textarea class="form-control" id="description" rows="3"
+                                    placeholder="Mô tả tiện ích, nội quy, an ninh..."></textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-primary">📍 Chọn vị trí trên bản đồ <span class="text-danger">*</span></label>
+                                <p class="text-muted small mb-2">Nếu bạn đi từ trang chủ sang sau khi ghim vị trí trên bản đồ, tọa độ sẽ được điền sẵn. Bạn vẫn có thể click lại trên bản đồ để đổi vị trí.</p>
+                                <div id="picker-map" class="mb-3"></div>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <input type="text" class="form-control bg-light" id="lat" readonly placeholder="Vĩ độ (Lat)">
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="text" class="form-control bg-light" id="lng" readonly placeholder="Kinh độ (Lng)">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="submit" id="submitBtn" class="btn btn-primary btn-lg fw-bold">ĐĂNG TRỌ</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    </main>
+
+    <div id="siteFooter"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="./js/layout.js"></script>
+    <script type="module" src="./js/auth.js"></script>
+    <script type="module" src="./js/map.js"></script>
+
+    <script type="module">
+        import { storage, auth } from './js/firebase-config.js';
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+        import { addRoom } from './js/room.js';
+
+        const form = document.getElementById('addRoomForm');
+        const submitBtn = document.getElementById('submitBtn');
+
+        function waitForAuthUser() {
+            return new Promise((resolve) => {
+                if (auth.currentUser) {
+                    resolve(auth.currentUser);
+                    return;
+                }
+
+                const unsubscribe = onAuthStateChanged(auth, (user) => {
+                    unsubscribe();
+                    resolve(user);
+                });
+            });
+        }
+
+        waitForAuthUser().then((user) => {
+            if (!user) {
+                alert("Bạn cần đăng nhập để đăng trọ.");
+                window.location.href = "login.html";
+            }
+        });
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const currentUser = await waitForAuthUser();
+            if (!currentUser) {
+                alert("Bạn cần đăng nhập để đăng trọ.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            const lat = document.getElementById('lat').value;
+            const lng = document.getElementById('lng').value;
+            if (!lat || !lng) {
+                alert("Vui lòng chọn vị trí trên bản đồ.");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang tải dữ liệu lên...';
+
+            try {
+                const imageFiles = document.getElementById('images').files;
+                const imageUrls = [];
+
+                for (let index = 0; index < imageFiles.length; index += 1) {
+                    const file = imageFiles[index];
+                    const imageRef = ref(storage, `rooms/${Date.now()}_${file.name}`);
+                    await uploadBytes(imageRef, file);
+                    imageUrls.push(await getDownloadURL(imageRef));
+                }
+
+                const roomData = {
+                    title: document.getElementById('title').value.trim(),
+                    phone: document.getElementById('phone').value.trim(),
+                    price: Number(document.getElementById('price').value),
+                    area: Number(document.getElementById('area').value),
+                    electricity: Number(document.getElementById('electricity').value) || 0,
+                    water: Number(document.getElementById('water').value) || 0,
+                    address: document.getElementById('address').value.trim(),
+                    description: document.getElementById('description').value.trim(),
+                    lat: Number(lat),
+                    lng: Number(lng),
+                    images: imageUrls
+                };
+
+                await addRoom(roomData);
+            } catch (error) {
+                console.error("Lỗi:", error);
+                alert(error?.message ? `Không thể đăng trọ: ${error.message}` : "Có lỗi xảy ra khi upload dữ liệu.");
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'ĐĂNG TRỌ';
+            }
+        });
+    </script>
+</body>
+
+</html>
